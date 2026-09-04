@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amrit</title>
+  <meta name="description" content="Amrit is a Class 12 science student learning to build useful software with HTML, CSS, JavaScript, Python, and C.">
+  <meta name="author" content="Amrit">
+  <meta property="og:title" content="Amrit | Student Developer">
+  <meta property="og:description" content="Class 12 science student building web projects and learning software engineering.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/pp.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Icon link-->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <div class="container">
+    <a href="#home" class="logo" aria-label="Amrit, home">Amrit<span class="logo-dot"></span></a>
+    <nav aria-label="Primary">
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#home"         class="nav-link active">Home</a></li>
+        <li><a href="about.html"        class="nav-link">About</a></li>
+        <li><a href="#skills"       class="nav-link">Skills</a></li>
+        <li><a href="#projects"     class="nav-link">Projects</a></li>
+        <li><a href="#contact"      class="nav-link">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a href="#contact" class="nav-contact">Let's talk <i data-lucide="arrow-up-right"></i></a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i data-lucide="sun" id="themeIcon"></i>
+      </button>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-controls="navMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
+
+<main id="main-content">
+
+<!-- HERO -->
+<section class="hero section" id="home">
+  <div class="container">
+    <div class="hero-grid hero-grid-single">
+      <div class="hero-content reveal">
+        <p class="hero-eyebrow"><span></span> Class 12 Science Student</p>
+        <h1 class="hero-title">Learning to build software that <em>solves real problems.</em></h1>
+        <p class="hero-desc">I am Amrit, an aspiring software engineer. I build web projects with HTML, CSS, and JavaScript while learning Python and Dart.</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">View my projects <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i></a>
+          <a href="#contact"  class="btn btn-outline">Get in touch</a>
+        </div>
+        <div class="hero-proof" aria-label="Core skills">
+          <span><i data-lucide="code-2"></i> HTML, CSS, JavaScript</span>
+          <span><i data-lucide="terminal"></i> Python and C basics</span>
+        </div>
+      </div>
+      <aside class="hero-panel reveal" style="transition-delay:.12s" aria-label="Current focus">
+        <div class="hero-panel-heading">
+          <span class="availability-dot" aria-hidden="true"></span>
+          <span>Currently learning</span>
+        </div>
+        <p class="hero-panel-title">Building a stronger foundation, one project at a time.</p>
+        <div class="hero-panel-list">
+          <div class="hero-panel-item"><i data-lucide="layout-template"></i><span>Responsive Websites</span></div>
+          <div class="hero-panel-item"><i data-lucide="braces"></i><span>JavaScript fundamentals</span></div>
+          <div class="hero-panel-item"><i data-lucide="terminal"></i><span>Python and Dart basics</span></div>
+        </div>
+        <div class="hero-panel-footer">Class 12 Science </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT (temporarily hidden)
+<section class="section" id="about" style="background:var(--bg-2);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">About Me</span>
+      <h2 class="section-title">A student learning by building</h2>
+      <p class="section-sub">I enjoy turning what I learn into small, working projects.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-photo-wrap reveal">
+        <div class="about-photo-frame">
+          <img src="assets/pp.png" alt="Amrit" onerror="this.src='assets/profile.png'">
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:.1s">
+        <div class="about-text" id="aboutText">
+          <p id="aboutBioFull">I am a Class 12 science student with a goal of becoming a software engineer. I enjoy learning how software works and using code to solve everyday problems.</p>
+          <p>Right now, I am focused on front-end development and strengthening my programming fundamentals through practice, projects, and experimentation.</p>
+        </div>
+        <div class="about-tags" id="aboutTags">
+          <span class="tag-chip">Class 12 Science</span>
+          <span class="tag-chip">Aspiring Software Engineer</span>
+          <span class="tag-chip">Web Development</span>
+          <span class="tag-chip">Learning by Building</span>
+        </div>
+        <div class="about-stats" id="aboutStats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+-->
+<!-- SKILLS -->
+<section class="section" id="skills">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Skills</span>
+      <h2 class="section-title">Skills I am building</h2>
+      <p class="section-sub">The tools I use today and the programming fundamentals I am improving.</p>
+    </div>
+    <div class="skills-grid" id="skillsGrid"></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects" style="background:var(--bg-2);">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Projects</span>
+      <h2 class="section-title">Projects</h2>
+      <p class="section-sub">Small projects where I practise logic, layout, and problem solving.</p>
+    </div>
+    <div class="projects-filter reveal" id="projectFilters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="design">Design</button>
+      <button class="filter-btn" data-filter="web">Web</button>
+      <button class="filter-btn" data-filter="games">Games</button>
+      <button class="filter-btn" data-filter="mobile">Mobile</button>
+    </div>
+    <div class="projects-grid" id="projectsGrid"></div>
+    <div class="projects-more reveal" id="projectsMore">
+      <button class="btn btn-outline" id="projectsMoreButton" type="button">
+        View all projects <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY (temporarily hidden)
+<section class="section" id="journey">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Journey</span>
+      <h2 class="section-title">Learning journey</h2>
+      <p class="section-sub">Where I am now and where I am heading next.</p>
+    </div>
+    <div class="timeline" id="timelineWrap"></div>
+  </div>
+</section>
+-->
+
+<!-- CONTACT -->
+<section class="section" id="contact" style="background:var(--bg-2);">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="reveal">
+        <p class="section-label" style="text-align:left;display:block;margin-bottom:.5rem;">Contact</p>
+        <h2 class="contact-intro-title">Let's connect.</h2>
+        <p class="contact-intro-desc">You can contact me about a project, learning, or anything related to software and technology.</p>
+        <div class="contact-links" id="contactLinks"></div>
+        <div class="contact-social-wrap">
+          <p class="contact-social-label">Find me online</p>
+          <div class="contact-socials" id="contactSocials" aria-label="Social profiles"></div>
+        </div>
+      </div>
+      <div class="contact-form-wrap reveal" style="transition-delay:.1s">
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="contactName"    class="form-label">Name</label>
+            <input type="text"  id="contactName"    class="form-input" placeholder="Your name" required>
+          </div>
+          <div class="form-group">
+            <label for="contactEmail"   class="form-label">Email</label>
+            <input type="email" id="contactEmail"   class="form-input" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="contactMessage" class="form-label">Message</label>
+            <textarea id="contactMessage" class="form-textarea" placeholder="What's on your mind..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            Compose email <i data-lucide="send" style="width:15px;height:15px;"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <a href="#home" class="logo">Amrit<span class="logo-dot"></span></a>
+      <ul class="footer-nav">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <p class="footer-copy">&copy; 2026 Amrit. Built while learning.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="projectModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close"><i data-lucide="x"></i></button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
