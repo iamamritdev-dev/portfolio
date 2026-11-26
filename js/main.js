@@ -1,21 +1,22 @@
 /**
- * AMRIT PORTFOLIO — MAIN CONTROLLER
+ * Amrit's Portfolio — Main Controller
+ * Vanilla JavaScript only. Content comes from js/data.js.
  */
-document.addEventListener('DOMContentLoaded', () => {
-  lucide?.createIcons();
 
-  renderAboutStats();
+document.addEventListener('DOMContentLoaded', () => {
+  refreshIcons();
+
   renderSkills();
   renderProjects('all');
-  renderJourney();
-  renderAchievements();
-  renderExploring();
   renderContactLinks();
   renderContactSocials();
 
   initTheme();
   initMobileNav();
   initScrollEffects();
+  initPointerSpotlight();
+  initCustomCursor();
+  initCardTilt();
   initReveal();
   initProjectFilters();
   initProjectsMore();
@@ -23,69 +24,180 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
 });
 
-function ri() {
-  setTimeout(() => {
-    lucide?.createIcons();
-  }, 40);
-}
 const projectState = { activeFilter: 'all', showAll: false };
+const revealedElements = new WeakSet();
+
+/* ── SMALL HELPERS ── */
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function hasUrl(value) {
+  return Boolean(value) && value !== '#';
+}
+
+// Small inline brand icons keep the social section dependency-free.
+function brandIcon(name) {
+  const paths = {
+    envelope: '<path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2.4v9.6h18V7.4l-9 6.2-9-6.2Z"/>',
+    github: '<path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.05-.02-2.06-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.31-5.48-1.34-5.48-5.95 0-1.31.47-2.39 1.24-3.23-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.62-2.82 5.64-5.5 5.94.43.38.82 1.11.82 2.24 0 1.62-.02 2.93-.02 3.33 0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"/>',
+    facebook: '<path d="M13.5 21v-8h2.7l.4-3.1H13.5V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.29-.04-1.27-.13-2.42-.13-2.4 0-4.05 1.47-4.05 4.16V9.9H7.5v3.1h2.73V21h3.27Z"/>',
+    instagram: '<path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.43.37 1.06.42 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.42 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.17-1.06.37-2.23.42-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.42-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.17-.43-.37-1.06-.42-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.42-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.17 1.06-.37 2.23-.42C8.42 2.21 8.8 2.2 12 2.2Zm0 1.8c-3.16 0-3.5.01-4.73.07-1.14.05-1.76.24-2.17.4-.55.21-.94.46-1.35.87-.41.41-.66.8-.87 1.35-.16.41-.35 1.03-.4 2.17C2.41 8.5 2.4 8.84 2.4 12s.01 3.5.07 4.73c.05 1.14.24 1.76.4 2.17.21.55.46.94.87 1.35.41.41.8.66 1.35.87.41.16 1.03.35 2.17.4 1.23.06 1.57.07 4.73.07s3.5-.01 4.73-.07c1.14-.05 1.76-.24 2.17-.4.55-.21.94-.46 1.35-.87.41-.41.66-.8.87-1.35.16-.41.35-1.03.4-2.17.06-1.23.07-1.57.07-4.73s-.01-3.5-.07-4.73c-.05-1.14-.24-1.76-.4-2.17-.21-.55-.46-.94-.87-1.35-.41-.41-.8-.66-1.35-.87-.41-.16-1.03-.35-2.17-.4C15.5 4.01 15.16 4 12 4Zm0 3.05a4.95 4.95 0 1 1 0 9.9 4.95 4.95 0 0 1 0-9.9Zm0 1.8a3.15 3.15 0 1 0 0 6.3 3.15 3.15 0 0 0 0-6.3Zm5.15-2.05a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/>',
+    linkedin: '<path d="M20.45 2H3.55C2.7 2 2 2.69 2 3.54v16.92c0 .85.7 1.54 1.55 1.54h16.9c.85 0 1.55-.69 1.55-1.54V3.54c0-.85-.7-1.54-1.55-1.54ZM8.06 18.75H4.9V9.2h3.16v9.55ZM6.48 7.8a1.83 1.83 0 1 1 0-3.66 1.83 1.83 0 0 1 0 3.66Zm12.27 10.95h-3.15v-4.64c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.72H9.1V9.2h3.03v1.3h.04c.42-.8 1.45-1.64 2.99-1.64 3.2 0 3.79 2.1 3.79 4.84v5.05Z"/>'
+  };
+
+  return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${paths[name] || paths.envelope}</svg>`;
+}
+
+// Inline brand-style SVG icons keep the skills dependency-free.
+const techMarks = {
+  html: {
+    svg: '<svg viewBox="0 0 24 24"><path d="M3 2.5h18l-1.6 16L12 21.8 4.6 18.5 3 2.5Z" fill="currentColor"/><path d="M7.2 6.4h9.6l-.45 4.6H9.7l-.3 2.85h5.9l-.45 4.05-2.85.95-2.85-.95-.4-3.8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+    color: '#e34f26', bg: 'rgba(227, 79, 38, 0.14)'
+  },
+  css: {
+    svg: '<svg viewBox="0 0 24 24"><path d="M3 2.5h18l-1.6 16L12 21.8 4.6 18.5 3 2.5Z" fill="currentColor"/><path d="M16.7 6.5H8.1l.4 4.6h7.2l-.5 4.4-3.2 1-3.1-1-.4-3.5h-2l.6 5 4.9 1.5 5-1.5.8-8.5H9.7l-.3-2.5h7.3v-1Z" fill="#fff"/></svg>',
+    color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.14)'
+  },
+  javascript: {
+    svg: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.5" fill="currentColor"/><text x="12" y="16.4" text-anchor="middle" font-size="9.5" font-weight="800" font-family="Arial, sans-serif" fill="#0b0d12">JS</text></svg>',
+    color: '#f7df1e', bg: 'rgba(247, 223, 30, 0.12)'
+  },
+  typescript: {
+    svg: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.5" fill="currentColor"/><text x="12" y="16.4" text-anchor="middle" font-size="9" font-weight="800" font-family="Arial, sans-serif" fill="#fff">TS</text></svg>',
+    color: '#5aa9f7', bg: 'rgba(49, 120, 198, 0.16)'
+  },
+  react: {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15"><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>',
+    color: '#61dafb', bg: 'rgba(97, 218, 251, 0.12)'
+  },
+  'next.js': {
+    svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#080b12"/><text x="12" y="16.5" text-anchor="middle" font-size="10" font-weight="800" font-family="Arial, sans-serif" fill="#fff">N</text></svg>',
+    color: '#f4f4f5', bg: 'rgba(244, 244, 245, 0.1)'
+  },
+  'tailwind css': {
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6.2c-2.9 0-4.7 1.45-5.4 4.35 1.1-1.42 2.4-1.93 3.8-1.52.81.25 1.42.97 2.23 1.73 1.18 1.09 2.68 2.39 5.47 2.39 2.9 0 4.7-1.45 5.4-4.35-1.1 1.42-2.4 1.93-3.8 1.52-.81-.25-1.42-.97-2.23-1.73-1.18-1.09-2.68-2.39-5.47-2.39ZM6.6 13.1c-2.9 0-4.7 1.45-5.4 4.35 1.1-1.42 2.4-1.93 3.8-1.52.81.25 1.42.97 2.23 1.73 1.18 1.09 2.68 2.39 5.47 2.39 2.9 0 4.7-1.45 5.4-4.35-1.1 1.42-2.4 1.93-3.8 1.52-.81-.25-1.42-.97-2.23-1.73-1.18-1.09-2.68-2.39-5.47-2.39Z"/></svg>',
+    color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.13)'
+  },
+  python: {
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 2c-4.3 0-4.1 1.9-4.1 1.9v4h4.4v.9H6.1S2 8.5 2 15.1s3.4 6.5 3.4 6.5h2.2v-3.4s-.2-3.2 3-3.2h4.3s3 .05 3-3V6.2S19 2 11.8 2Zm-2.2 2.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/><path d="M12.2 22c4.3 0 4.1-1.9 4.1-1.9v-4h-4.4v-.9h6s4.1.3 4.1-6.3-3.4-6.5-3.4-6.5h-2.2v3.4s.2 3.2-3 3.2H9.5s-3-.05-3 3v5.9S5 22 12.2 22Zm2.2-2.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>',
+    color: '#f7c63d', bg: 'rgba(247, 198, 61, 0.12)'
+  },
+  dart: {
+    svg: '<svg viewBox="0 0 24 24"><path d="M12 2 3.5 10.5 12 22l8.5-11.5L12 2Z" fill="currentColor"/><path d="M12 2 3.5 10.5H12V2Z" fill="#fff" opacity=".35"/></svg>',
+    color: '#40c4ff', bg: 'rgba(64, 196, 255, 0.13)'
+  },
+  c: {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.2 9a4.2 4.2 0 1 0 0 6" stroke-linecap="round"/></svg>',
+    color: '#f68b33', bg: 'rgba(246, 139, 51, 0.13)'
+  },
+  claude: {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.5v7M12 14.5v7M2.5 12h7M14.5 12h7M5.3 5.3l5 5M13.7 13.7l5 5M18.7 5.3l-5 5M10.3 13.7l-5 5"/></svg>',
+    color: '#d97757', bg: 'rgba(217, 119, 87, 0.12)'
+  },
+  gemini: {
+    svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8c.65 5.4 4.8 9.55 10.2 10.2C16.8 12.65 12.65 16.8 12 22.2 11.35 16.8 7.2 12.65 1.8 12 7.2 11.35 11.35 7.2 12 1.8Z"/></svg>',
+    color: '#8ab4f8', bg: 'rgba(138, 180, 248, 0.12)'
+  },
+  chatgpt: {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><ellipse cx="12" cy="6.7" rx="2.1" ry="4.4"/><ellipse cx="12" cy="6.7" rx="2.1" ry="4.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="6.7" rx="2.1" ry="4.4" transform="rotate(120 12 12)"/><ellipse cx="12" cy="6.7" rx="2.1" ry="4.4" transform="rotate(180 12 12)"/><ellipse cx="12" cy="6.7" rx="2.1" ry="4.4" transform="rotate(240 12 12)"/><ellipse cx="12" cy="6.7" rx="2.1" ry="4.4" transform="rotate(300 12 12)"/></svg>',
+    color: '#10a37f', bg: 'rgba(16, 163, 127, 0.12)'
+  },
+  opencode: {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="m6.5 9 3 3-3 3M12 15h5"/></svg>',
+    color: '#9b8cff', bg: 'rgba(155, 140, 255, 0.12)'
+  },
+  'prompt engineering': {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 4H7a3 3 0 0 0-3 3v2m10-5h2a3 3 0 0 1 3 3v2M9 20H7a3 3 0 0 1-3-3v-2m10 5h2a3 3 0 0 0 3-3v-2"/><path d="m12 8 1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2L12 8Z"/></svg>',
+    color: '#f0a94a', bg: 'rgba(240, 169, 74, 0.12)'
+  },
+  networking: {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M10.8 7 6.2 15.8M13.2 7l4.6 8.8M7.4 18h9.2"/></svg>',
+    color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)'
+  },
+  'cs basics': {
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6m6-3.5V6M9 18v3.5m6-3.5v3.5M2.5 9H6m-3.5 6H6M18 9h3.5M18 15h3.5"/></svg>',
+    color: '#a78bfa', bg: 'rgba(167, 139, 250, 0.12)'
+  }
+};
+
+function techIcon(name) {
+  const key = String(name).toLowerCase();
+  const mark = techMarks[key];
+
+  if (mark) {
+    const content = mark.svg || `<span>${escapeHtml(mark.text)}</span>`;
+    return `<span class="skill-chip-mark" style="--mark-color:${mark.color};--mark-bg:${mark.bg}" aria-hidden="true">${content}</span>`;
+  }
+
+  const initials = String(name)
+    .split(/\s+/)
+    .map(word => word.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return `<span class="skill-chip-mark" aria-hidden="true"><span>${escapeHtml(initials)}</span></span>`;
+}
 
 /* ── RENDERERS ── */
 
-function renderAboutStats() {
-  const el = document.getElementById('aboutStats');
-  const info = portfolioData?.personalInfo;
-  if (!el || !info?.quickStats) return;
-  el.innerHTML = info.quickStats.map(s => `
-    <div class="stat-card">
-      <div class="stat-card-label">${s.label}</div>
-      <div class="stat-card-val">${s.value}</div>
-    </div>`).join('');
-}
-
 function renderSkills() {
   const el = document.getElementById('skillsGrid');
-  if (!el || !portfolioData?.skills) return;
-  el.innerHTML = portfolioData.skills.map(cat => `
-    <div class="skill-card reveal">
-      <div class="skill-card-head">
-        <div class="skill-icon"><i data-lucide="${cat.icon || 'sparkles'}"></i></div>
-        <div class="skill-cat-title">${cat.category}</div>
-      </div>
-      <p class="skill-cat-desc">${cat.description}</p>
-      <div class="skill-list">
-        ${cat.items.map(item => `
-          <div class="skill-item${item.featured ? ' skill-item-featured' : ''}">
-            <div class="skill-row">
-              <span class="skill-name">${item.name}</span>
-              <span class="skill-level">${item.level}</span>
-            </div>
-            <div class="skill-progress" role="progressbar" aria-label="${item.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${item.percent || 0}">
-              <span style="width:${item.percent || 0}%"></span>
-            </div>
-          </div>`).join('')}
-      </div>
-    </div>`).join('');
-  ri();
+  const skills = portfolioData?.skills;
+  if (!el || !skills) return;
+
+  el.innerHTML = skills.map(category => {
+    const items = Array.isArray(category.items) ? category.items : [];
+
+    return `
+      <article class="skill-card reveal">
+        <div class="skill-card-head">
+          <span class="skill-icon"><i data-lucide="${escapeHtml(category.icon || 'sparkles')}"></i></span>
+          <h3 class="skill-cat-title">${escapeHtml(category.category)}</h3>
+          <span class="skill-count">${items.length}</span>
+        </div>
+        <p class="skill-cat-desc">${escapeHtml(category.description)}</p>
+        <ul class="skill-list">
+          ${items.map(item => `
+            <li class="skill-chip">
+              ${techIcon(item)}
+              <span>${escapeHtml(item)}</span>
+            </li>`).join('')}
+        </ul>
+      </article>`;
+  }).join('');
+
+  refreshIcons();
+  observeReveals();
 }
 
-function renderProjects(filter = projectState.activeFilter) {
-  const el = document.getElementById('projectsGrid');
-  if (!el || !portfolioData?.projects) return;
-  projectState.activeFilter = filter;
-  const fullList = filter === 'all'
-    ? portfolioData.projects
-    : portfolioData.projects.filter(p => p.category === filter);
-  const list = filter === 'all' && !projectState.showAll ? fullList.slice(0, 3) : fullList;
-  updateProjectsMore(fullList.length, filter);
+function projectMatchesFilter(project, filter) {
+  if (filter === 'all') return true;
+  const categories = project.categories || [project.category];
+  return categories.includes(filter);
+}
 
-  if (!list.length) {
-    el.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--text-3);padding:2rem;">No projects in this category yet.</p>`;
-    return;
+function projectPreview(project) {
+  if (project.image) {
+    return `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || project.title)}" loading="lazy" decoding="async">`;
   }
-  const projectPreview = p => {
-    if (p.image) return `<img src="${p.image}" alt="${p.title}" loading="lazy">`;
-    if (p.visual === 'gpa') return `
+
+  if (project.visual === 'gpa') {
+    return `
       <div class="project-visual project-visual-gpa" aria-hidden="true">
         <div class="visual-window">
           <div class="visual-window-bar"><span></span><span></span><span></span></div>
@@ -95,277 +207,559 @@ function renderProjects(filter = projectState.activeFilter) {
           <div class="visual-gpa-total"><span>Estimated GPA</span><strong>3.67</strong></div>
         </div>
       </div>`;
-    if (p.visual === 'games') return `
+  }
+
+  if (project.visual === 'games') {
+    return `
       <div class="project-visual project-visual-games" aria-hidden="true">
         <div class="visual-game-top"><span>MINI GAMES</span><strong>Score&nbsp; 120</strong></div>
         <div class="visual-game-grid">${Array(9).fill('<span></span>').join('')}</div>
         <div class="visual-game-actions"><span>Play</span><span>Reset</span></div>
       </div>`;
-    return `
-      <div class="project-visual project-visual-planner" aria-hidden="true">
-        <div class="visual-window">
-          <div class="visual-window-bar"><span></span><span></span><span></span></div>
-          <p class="visual-planner-title">Today&apos;s study plan</p>
-          <div class="visual-task done"><i></i><span>JavaScript practice</span></div>
-          <div class="visual-task"><i></i><span>Physics revision</span></div>
-          <div class="visual-task"><i></i><span>Python basics</span></div>
-        </div>
-      </div>`;
-  };
+  }
 
-  el.innerHTML = list.map(p => `
-    <div class="project-card reveal">
-      <div class="project-thumb">
-        ${projectPreview(p)}
-        <span class="project-cat-badge">${p.categoryLabel}</span>
+  return `
+    <div class="project-visual project-visual-planner" aria-hidden="true">
+      <div class="visual-window">
+        <div class="visual-window-bar"><span></span><span></span><span></span></div>
+        <p class="visual-planner-title">Today&apos;s study plan</p>
+        <div class="visual-task done"><i></i><span>JavaScript practice</span></div>
+        <div class="visual-task"><i></i><span>Physics revision</span></div>
+        <div class="visual-task"><i></i><span>Python basics</span></div>
       </div>
-      <div class="project-body">
-        <h3 class="project-title">${p.title}</h3>
-        <p class="project-desc">${p.shortDesc}</p>
-        <div class="project-tags">${p.technologies.map(t => `<span class="tech-tag">${t}</span>`).join('')}</div>
-        <div class="project-actions">
-          ${p.liveUrl && p.liveUrl !== '#'
-            ? `<a href="${p.liveUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Live Demo <i data-lucide="external-link" style="width:14px;height:14px;"></i></a>`
-            : `<span class="project-live-unavailable" aria-label="Live demo coming soon"><i data-lucide="clock-3"></i> Live demo soon</span>`}
-          <button class="btn btn-outline btn-sm" onclick="openModal('${p.id}')">View Details</button>
-          ${p.githubUrl && p.githubUrl !== '#' ? `<a href="${p.githubUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">GitHub</a>` : ''}
+    </div>`;
+}
+
+function renderProjects(filter = projectState.activeFilter) {
+  const el = document.getElementById('projectsGrid');
+  const projects = portfolioData?.projects;
+  if (!el || !projects) return;
+
+  projectState.activeFilter = filter;
+  const filtered = projects.filter(project => projectMatchesFilter(project, filter));
+  const list = filter === 'all' && !projectState.showAll ? filtered.slice(0, 3) : filtered;
+
+  updateProjectsMore(filtered.length, filter);
+
+  if (!list.length) {
+    el.innerHTML = `<p class="projects-empty">No projects in this category yet.</p>`;
+    return;
+  }
+
+  el.innerHTML = list.map(project => {
+    const featured = project.featured ? ' project-card--featured' : '';
+    const liveLabel = project.liveLabel || 'Live Demo';
+
+    return `
+      <article class="project-card reveal${featured}" data-project="${escapeHtml(project.id)}">
+        <div class="project-thumb">
+          ${projectPreview(project)}
+          <span class="project-cat-badge">${escapeHtml(project.categoryLabel)}</span>
+          ${project.featured ? '<span class="project-featured-badge"><i data-lucide="sparkles"></i> Featured</span>' : ''}
         </div>
-      </div>
-    </div>`).join('');
-  ri();
-  initReveal();
+        <div class="project-body">
+          <h3 class="project-title">${escapeHtml(project.title)}</h3>
+          <p class="project-desc">${escapeHtml(project.shortDesc)}</p>
+          <ul class="project-tags">
+            ${project.technologies.map(tech => `<li class="tech-tag">${escapeHtml(tech)}</li>`).join('')}
+          </ul>
+          <div class="project-actions">
+            ${hasUrl(project.liveUrl)
+              ? `<a href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${escapeHtml(liveLabel)} <i data-lucide="arrow-up-right"></i></a>`
+              : '<span class="project-live-unavailable"><i data-lucide="clock-3"></i> Live demo soon</span>'}
+            <button type="button" class="btn btn-outline btn-sm" data-project-details="${escapeHtml(project.id)}">View details</button>
+            ${hasUrl(project.githubUrl)
+              ? `<a href="${escapeHtml(project.githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">GitHub <i data-lucide="github"></i></a>`
+              : ''}
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  refreshIcons();
+  observeReveals();
 }
 
 function updateProjectsMore(total, filter) {
   const wrap = document.getElementById('projectsMore');
   const button = document.getElementById('projectsMoreButton');
   if (!wrap || !button) return;
+
   const canToggle = filter === 'all' && total > 3;
   wrap.hidden = !canToggle;
   if (!canToggle) return;
+
+  button.setAttribute('aria-expanded', String(projectState.showAll));
   button.innerHTML = projectState.showAll
-    ? 'Show fewer projects <i data-lucide="chevron-up" style="width:16px;height:16px;"></i>'
-    : 'View all projects <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>';
-  ri();
-}
-
-function renderJourney() {
-  const el = document.getElementById('timelineWrap');
-  if (!el || !portfolioData?.journey) return;
-  el.innerHTML = portfolioData.journey.map(item => `
-    <div class="timeline-item reveal">
-      <div class="timeline-dot"></div>
-      <div class="timeline-card">
-        <div class="timeline-meta">
-          <span class="timeline-year">${item.year}</span>
-          <span class="timeline-org">${item.organization}</span>
-        </div>
-        <h3 class="timeline-title">${item.title}</h3>
-        <p class="timeline-desc">${item.description}</p>
-      </div>
-    </div>`).join('');
-  initReveal();
-}
-
-function renderAchievements() {
-  const el = document.getElementById('achievementsGrid');
-  if (!el || !portfolioData?.achievements) return;
-  el.innerHTML = portfolioData.achievements.map(a => `
-    <div class="achievement-card reveal">
-      <span class="achievement-badge">
-        <i data-lucide="${a.icon || 'award'}" style="width:13px;height:13px;"></i>${a.badgeText}
-      </span>
-      <h3 class="achievement-title">${a.title}</h3>
-      <div class="achievement-meta">${a.issuer} · ${a.date}</div>
-      <p class="achievement-desc">${a.description}</p>
-    </div>`).join('');
-  ri();
-  initReveal();
-}
-
-function renderExploring() {
-  const el = document.getElementById('exploringGrid');
-  if (!el || !portfolioData?.exploring) return;
-  el.innerHTML = portfolioData.exploring.map(e => `
-    <div class="exploring-card reveal">
-      <div class="exploring-badge">${e.badge}</div>
-      <div class="exploring-title">${e.title}</div>
-      <p class="exploring-desc">${e.description}</p>
-    </div>`).join('');
-  initReveal();
+    ? 'Show fewer projects <i data-lucide="chevron-up"></i>'
+    : 'View all projects <i data-lucide="chevron-down"></i>';
+  refreshIcons();
 }
 
 function renderContactLinks() {
   const el = document.getElementById('contactLinks');
-  if (!el || !portfolioData?.socials) return;
-  el.innerHTML = portfolioData.socials.map(s => `
-    <a href="${s.url}" target="_blank" rel="noopener" class="contact-link-item">
-      <div class="contact-link-icon"><i class="${s.icon || 'fa-solid fa-link'}" aria-hidden="true"></i></div>
-      <div>
-        <div class="contact-link-label">${s.platform}</div>
-        <div class="contact-link-val">${s.label}</div>
-      </div>
-    </a>`).join('');
-  ri();
+  const links = portfolioData?.socials;
+  if (!el || !links) return;
+
+  el.innerHTML = links.map(link => {
+    const external = link.url?.startsWith('http');
+    return `
+      <a href="${escapeHtml(link.url)}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="contact-link-item">
+        <span class="contact-link-icon">${brandIcon(link.icon || 'envelope')}</span>
+        <span>
+          <span class="contact-link-label">${escapeHtml(link.platform)}</span>
+          <span class="contact-link-val">${escapeHtml(link.label)}</span>
+        </span>
+      </a>`;
+  }).join('');
 }
 
 function renderContactSocials() {
   const el = document.getElementById('contactSocials');
-  if (!el || !portfolioData?.socialProfiles) return;
-  const visibleProfiles = portfolioData.socialProfiles.filter(s => s.visible || s.url);
-  el.innerHTML = visibleProfiles.map(s => {
-    const icon = `<i class="${s.icon || 'fa-solid fa-link'}" aria-hidden="true"></i><span>${s.platform}</span>`;
-    return s.url
-      ? `<a href="${s.url}" target="_blank" rel="noopener" class="contact-social-link" data-platform="${s.platform.toLowerCase()}" aria-label="Visit my ${s.platform} profile" title="${s.platform}">${icon}</a>`
-      : `<span class="contact-social-link contact-social-pending" data-platform="${s.platform.toLowerCase()}" aria-disabled="true" aria-label="${s.platform} profile link will be added soon" title="Add your ${s.platform} URL in js/data.js">${icon}</span>`;
+  const profiles = portfolioData?.socialProfiles;
+  if (!el || !profiles) return;
+
+  const visibleProfiles = profiles.filter(profile => profile.visible || profile.url);
+  el.innerHTML = visibleProfiles.map(profile => {
+    const platform = profile.platform.toLowerCase();
+    const icon = `${brandIcon(profile.icon || 'envelope')}<span>${escapeHtml(profile.platform)}</span>`;
+
+    return hasUrl(profile.url)
+      ? `<a href="${escapeHtml(profile.url)}" target="_blank" rel="noopener noreferrer" class="contact-social-link" data-platform="${escapeHtml(platform)}" aria-label="Visit my ${escapeHtml(profile.platform)} profile">${icon}</a>`
+      : `<span class="contact-social-link contact-social-pending" data-platform="${escapeHtml(platform)}" aria-disabled="true" aria-label="${escapeHtml(profile.platform)} profile link will be added soon">${icon}</span>`;
   }).join('');
+}
+
+/* ── ANIMATIONS ── */
+
+const revealObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+  : null;
+
+function observeReveals() {
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+    if (revealedElements.has(el)) return;
+    revealedElements.add(el);
+
+    if (revealObserver) {
+      revealObserver.observe(el);
+    } else {
+      el.classList.add('visible');
+    }
+  });
+}
+
+function initReveal() {
+  observeReveals();
 }
 
 /* ── INTERACTIONS ── */
 
 function initTheme() {
-  const btn  = document.getElementById('themeToggle');
+  const button = document.getElementById('themeToggle');
   const icon = document.getElementById('themeIcon');
-  const html = document.documentElement;
-  const saved = localStorage.getItem('amrit-theme') || 'light';
-  html.setAttribute('data-theme', saved);
-  setIcon(saved);
+  const root = document.documentElement;
+  let saved = null;
+  try {
+    saved = localStorage.getItem('amrit-theme');
+  } catch (error) { /* Storage may be unavailable in private browsing. */ }
+  let theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
 
-  btn?.addEventListener('click', () => {
-    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    html.setAttribute('data-theme', next);
-    localStorage.setItem('amrit-theme', next);
-    setIcon(next);
-  });
+  function apply(next, persist = false) {
+    theme = next;
+    root.setAttribute('data-theme', theme);
+    if (persist) {
+      try {
+        localStorage.setItem('amrit-theme', theme);
+      } catch (error) { /* Theme still works for this page view. */ }
+    }
 
-  function setIcon(t) {
-    icon?.setAttribute('data-lucide', t === 'light' ? 'sun' : 'moon');
-    ri();
+    if (icon) icon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
+    if (button) {
+      button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+    refreshIcons();
   }
+
+  apply(theme);
+  button?.addEventListener('click', () => apply(theme === 'dark' ? 'light' : 'dark', true));
 }
 
 function initMobileNav() {
   const toggle = document.getElementById('mobileToggle');
-  const menu   = document.getElementById('navMenu');
-  const scrim  = document.getElementById('navScrim');
+  const menu = document.getElementById('navMenu');
+  const scrim = document.getElementById('navScrim');
   if (!toggle || !menu) return;
 
-  const setMenuState = (open) => {
+  function setMenuState(open) {
     menu.classList.toggle('active', open);
     toggle.classList.toggle('active', open);
     scrim?.classList.toggle('active', open);
     document.body.classList.toggle('menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  };
+  }
 
   toggle.addEventListener('click', () => setMenuState(!menu.classList.contains('active')));
   scrim?.addEventListener('click', () => setMenuState(false));
-  document.querySelectorAll('.nav-link').forEach(l => {
-    l.addEventListener('click', () => setMenuState(false));
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => setMenuState(false));
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenuState(false); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setMenuState(false);
+  });
+  const desktop = window.matchMedia('(min-width: 769px)');
+  const closeOnDesktop = event => {
+    if (event.matches) setMenuState(false);
+  };
+  if (desktop.addEventListener) {
+    desktop.addEventListener('change', closeOnDesktop);
+  } else {
+    desktop.addListener(closeOnDesktop);
+  }
 }
 
 function initScrollEffects() {
-  const bar      = document.getElementById('scrollProgress');
-  const sections = document.querySelectorAll('section[id]');
-  const links    = document.querySelectorAll('.nav-link');
+  const bar = document.getElementById('scrollProgress');
+  const header = document.getElementById('header');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  let ticking = false;
+
+  function updateScrollState() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    header?.classList.toggle('scrolled', scrollTop > 8);
+
+    if (bar) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = max > 0 ? `${(scrollTop / max) * 100}%` : '0%';
+    }
+    ticking = false;
+  }
 
   window.addEventListener('scroll', () => {
-    document.getElementById('header')?.classList.toggle('scrolled', scrollY > 8);
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateScrollState);
+  }, { passive: true });
 
-    // progress bar
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (bar && max > 0) bar.style.width = (scrollY / max * 100) + '%';
+  updateScrollState();
 
-    // active link
-    let current = '';
-    sections.forEach(s => {
-      if (scrollY >= s.offsetTop - 120) current = s.id;
+  function setActiveLink(id) {
+    navLinks.forEach(link => {
+      link.classList.toggle('active', (link.getAttribute('href') || '').endsWith(`#${id}`));
     });
-    links.forEach(l => {
-      l.classList.toggle('active', l.getAttribute('href') === `#${current}`);
+  }
+
+  const sectionIds = [...new Set(navLinks
+    .map(link => (link.getAttribute('href') || '').split('#')[1])
+    .filter(Boolean))];
+  const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+
+  if (!sections.length) return;
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) setActiveLink(entry.target.id);
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+
+    sections.forEach(section => observer.observe(section));
+  }
+}
+
+function canUsePointerEffects() {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return finePointer && !reducedMotion;
+}
+
+// A soft spotlight follows the pointer on desktop without scrolling listeners.
+function initPointerSpotlight() {
+  if (!canUsePointerEffects()) return;
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+
+  let frame = null;
+  let next = null;
+
+  hero.addEventListener('pointermove', event => {
+    const bounds = hero.getBoundingClientRect();
+    next = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    if (frame) return;
+
+    frame = requestAnimationFrame(() => {
+      hero.style.setProperty('--spot-x', `${next.x}px`);
+      hero.style.setProperty('--spot-y', `${next.y}px`);
+      frame = null;
     });
   }, { passive: true });
 
-  document.getElementById('header')?.classList.toggle('scrolled', scrollY > 8);
+  hero.addEventListener('pointerleave', () => {
+    hero.style.setProperty('--spot-x', '50%');
+    hero.style.setProperty('--spot-y', '20%');
+  });
 }
 
-function initReveal() {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+// A two-part cursor: a responsive dot and a slower ring that reacts on hover.
+function initCustomCursor() {
+  if (!canUsePointerEffects()) return;
+
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  if (!dot || !ring) return;
+
+  const interactiveSelector = [
+    'a', 'button', 'input', 'textarea', 'select', 'summary',
+    '[role="button"]', '.project-card', '.skill-chip'
+  ].join(',');
+
+  const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const dotPos = { ...target };
+  const ringPos = { ...target };
+  let frame = null;
+  let visible = false;
+
+  function draw() {
+    dotPos.x += (target.x - dotPos.x) * 0.55;
+    dotPos.y += (target.y - dotPos.y) * 0.55;
+    ringPos.x += (target.x - ringPos.x) * 0.22;
+    ringPos.y += (target.y - ringPos.y) * 0.22;
+
+    dot.style.transform =
+      `translate3d(${dotPos.x.toFixed(1)}px, ${dotPos.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    ring.style.transform =
+      `translate3d(${ringPos.x.toFixed(1)}px, ${ringPos.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+
+    const settling = Math.abs(target.x - ringPos.x) > 0.1 ||
+      Math.abs(target.y - ringPos.y) > 0.1;
+    frame = settling ? requestAnimationFrame(draw) : null;
+  }
+
+  function requestDraw() {
+    if (frame === null) frame = requestAnimationFrame(draw);
+  }
+
+  function show() {
+    if (visible) return;
+    visible = true;
+    document.body.classList.add('has-custom-cursor', 'cursor-visible');
+    requestDraw();
+  }
+
+  function hide() {
+    if (!visible) return;
+    visible = false;
+    document.body.classList.remove('cursor-visible', 'cursor-hover', 'cursor-pressed');
+  }
+
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    show();
+
+    target.x = event.clientX;
+    target.y = event.clientY;
+    document.body.classList.toggle(
+      'cursor-hover',
+      Boolean(event.target.closest?.(interactiveSelector))
+    );
+    requestDraw();
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse') return;
+    document.body.classList.add('cursor-pressed');
+  });
+
+  window.addEventListener('pointerup', () => {
+    document.body.classList.remove('cursor-pressed');
+  });
+
+  document.addEventListener('pointerout', event => {
+    if (!event.relatedTarget) hide();
+  });
+
+  window.addEventListener('blur', hide);
+}
+
+// Subtle card tilt, delegated so re-rendered project cards keep the effect.
+function initCardTilt() {
+  if (!canUsePointerEffects()) return;
+  const grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+
+  let activeCard = null;
+  let frame = null;
+  let next = null;
+
+  function reset(card) {
+    card.style.setProperty('--tilt-x', '0deg');
+    card.style.setProperty('--tilt-y', '0deg');
+  }
+
+  grid.addEventListener('pointermove', event => {
+    const card = event.target.closest?.('.project-card');
+    if (!card) return;
+    if (activeCard && activeCard !== card) reset(activeCard);
+
+    activeCard = card;
+    next = { x: event.clientX, y: event.clientY };
+    if (frame) return;
+
+    frame = requestAnimationFrame(() => {
+      if (!activeCard) {
+        frame = null;
+        return;
+      }
+
+      const bounds = activeCard.getBoundingClientRect();
+      const x = (next.x - bounds.left) / bounds.width - 0.5;
+      const y = (next.y - bounds.top) / bounds.height - 0.5;
+      activeCard.style.setProperty('--tilt-y', `${(x * 5).toFixed(2)}deg`);
+      activeCard.style.setProperty('--tilt-x', `${(-y * 5).toFixed(2)}deg`);
+      frame = null;
+    });
+  }, { passive: true });
+
+  grid.addEventListener('pointerleave', () => {
+    if (activeCard) reset(activeCard);
+    activeCard = null;
+  });
 }
 
 function initProjectFilters() {
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+  if (!buttons.length) return;
+
+  buttons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.classList.contains('active')));
+    button.addEventListener('click', () => {
+      buttons.forEach(other => {
+        const active = other === button;
+        other.classList.toggle('active', active);
+        other.setAttribute('aria-pressed', String(active));
+      });
+
       projectState.showAll = false;
-      renderProjects(btn.dataset.filter);
+      renderProjects(button.dataset.filter);
     });
   });
 }
 
 function initProjectsMore() {
-  document.getElementById('projectsMoreButton')?.addEventListener('click', () => {
+  const button = document.getElementById('projectsMoreButton');
+  button?.addEventListener('click', () => {
     projectState.showAll = !projectState.showAll;
     renderProjects();
   });
 }
 
+/* ── PROJECT MODAL ── */
+
+let lastFocusedElement = null;
+
 function openModal(id) {
-  const p = portfolioData?.projects?.find(x => x.id === id);
-  if (!p) return;
+  const project = portfolioData?.projects?.find(item => item.id === id);
   const overlay = document.getElementById('projectModal');
   const content = document.getElementById('modalContent');
+  if (!project || !overlay || !content) return;
+
+  lastFocusedElement = document.activeElement;
+
   content.innerHTML = `
-    ${p.image ? `<div style="border-radius:10px;overflow:hidden;margin-bottom:1.25rem;max-height:240px;">
-      <img src="${p.image}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;">
-    </div>` : ''}
-    <span class="badge-pill" style="margin-bottom:.75rem;">${p.categoryLabel}</span>
-    <h2 style="font-size:1.5rem;font-weight:800;margin:0.75rem 0 0.75rem;color:var(--text-1);">${p.title}</h2>
-    <p style="color:var(--text-2);font-size:.95rem;line-height:1.7;margin-bottom:1.25rem;">${p.fullDesc}</p>
-    ${p.highlights ? `<div style="margin-bottom:1.25rem;">
-      <p style="font-size:.85rem;font-weight:700;margin-bottom:.4rem;color:var(--text-1);">Highlights</p>
-      <ul style="padding-left:1.1rem;color:var(--text-2);font-size:.88rem;line-height:1.6;">
-        ${p.highlights.map(h => `<li>${h}</li>`).join('')}
-      </ul>
-    </div>` : ''}
-    <div class="project-tags" style="margin-bottom:1.5rem;">${p.technologies.map(t => `<span class="tech-tag">${t}</span>`).join('')}</div>
-    ${(p.liveUrl && p.liveUrl !== '#') || (p.githubUrl && p.githubUrl !== '#') ? `
-      <div style="display:flex;gap:.75rem;">
-        ${p.liveUrl && p.liveUrl !== '#' ? `<a href="${p.liveUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Live Demo <i data-lucide="external-link" style="width:13px;height:13px;"></i></a>` : ''}
-        ${p.githubUrl && p.githubUrl !== '#' ? `<a href="${p.githubUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">GitHub <i data-lucide="github" style="width:13px;height:13px;"></i></a>` : ''}
-      </div>` : ''}`;
+    ${project.image ? `<div class="modal-image"><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || project.title)}" loading="lazy" decoding="async"></div>` : ''}
+    <span class="modal-badge">${escapeHtml(project.categoryLabel)}</span>
+    <h2 class="modal-title" id="modalTitle">${escapeHtml(project.title)}</h2>
+    <p class="modal-desc">${escapeHtml(project.fullDesc)}</p>
+    ${project.highlights ? `
+      <div class="modal-highlights">
+        <h3>Highlights</h3>
+        <ul>${project.highlights.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+      </div>` : ''}
+    <ul class="project-tags modal-tags">
+      ${project.technologies.map(tech => `<li class="tech-tag">${escapeHtml(tech)}</li>`).join('')}
+    </ul>
+    <div class="modal-actions">
+      ${hasUrl(project.liveUrl)
+        ? `<a href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${escapeHtml(project.liveLabel || 'Live Demo')} <i data-lucide="arrow-up-right"></i></a>`
+        : ''}
+      ${hasUrl(project.githubUrl)
+        ? `<a href="${escapeHtml(project.githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub <i data-lucide="github"></i></a>`
+        : ''}
+    </div>`;
+
   overlay.classList.add('active');
   overlay.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  ri();
+  document.body.classList.add('modal-open');
+  refreshIcons();
+  document.getElementById('modalClose')?.focus();
+}
+
+function closeModal() {
+  const overlay = document.getElementById('projectModal');
+  if (!overlay || !overlay.classList.contains('active')) return;
+
+  overlay.classList.remove('active');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  lastFocusedElement?.focus?.();
 }
 
 function initModal() {
   const overlay = document.getElementById('projectModal');
-  const close   = document.getElementById('modalClose');
-  const closeModal = () => {
-    overlay.classList.remove('active');
-    overlay.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  };
-  close?.addEventListener('click', closeModal);
-  overlay?.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  const closeButton = document.getElementById('modalClose');
+  const projectsGrid = document.getElementById('projectsGrid');
+
+  projectsGrid?.addEventListener('click', event => {
+    const button = event.target.closest('[data-project-details]');
+    if (button) openModal(button.dataset.projectDetails);
+  });
+
+  closeButton?.addEventListener('click', closeModal);
+  overlay?.addEventListener('click', event => {
+    if (event.target === overlay) closeModal();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeModal();
+
+    if (event.key === 'Tab' && overlay?.classList.contains('active')) {
+      const focusable = Array.from(overlay.querySelectorAll('a[href], button:not([disabled])'));
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
 }
 
+/* ── CONTACT FORM ── */
+
 function initContactForm() {
-  document.getElementById('contactForm')?.addEventListener('submit', e => {
-    e.preventDefault();
+  document.getElementById('contactForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+
     const name = document.getElementById('contactName').value.trim();
     const email = document.getElementById('contactEmail').value.trim();
     const message = document.getElementById('contactMessage').value.trim();
+
+    if (!name || !email || !message) return;
+
     const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
     window.location.href = `mailto:${portfolioData.personalInfo.email}?subject=${subject}&body=${body}`;
@@ -373,13 +767,18 @@ function initContactForm() {
   });
 }
 
-function toast(msg) {
-  const c = document.getElementById('toastContainer');
-  if (!c) return;
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.innerHTML = `<i data-lucide="check-circle" style="color:var(--accent);width:18px;height:18px;flex-shrink:0;"></i><span>${msg}</span>`;
-  c.appendChild(t);
-  ri();
-  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(8px)'; t.style.transition = '.3s ease'; setTimeout(() => t.remove(), 300); }, 4000);
+function toast(message) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+
+  const element = document.createElement('div');
+  element.className = 'toast';
+  element.innerHTML = `<i data-lucide="check-circle"></i><span>${escapeHtml(message)}</span>`;
+  container.appendChild(element);
+  refreshIcons();
+
+  window.setTimeout(() => {
+    element.classList.add('toast--out');
+    window.setTimeout(() => element.remove(), 300);
+  }, 4000);
 }
