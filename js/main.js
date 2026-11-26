@@ -557,7 +557,9 @@ function initCustomCursor() {
   function hide() {
     if (!visible) return;
     visible = false;
-    document.body.classList.remove('cursor-visible', 'cursor-hover', 'cursor-pressed');
+    document.body.classList.remove(
+      'cursor-visible', 'cursor-hover', 'cursor-pressed', 'cursor-over-media'
+    );
   }
 
   document.addEventListener('pointermove', event => {
@@ -569,6 +571,10 @@ function initCustomCursor() {
     document.body.classList.toggle(
       'cursor-hover',
       Boolean(event.target.closest?.(interactiveSelector))
+    );
+    document.body.classList.toggle(
+      'cursor-over-media',
+      Boolean(event.target.closest?.('.project-thumb, img'))
     );
     requestDraw();
   }, { passive: true });
