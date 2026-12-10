@@ -15,7 +15,7 @@ const portfolioData = {
     bioShort:
       "I am a Class 12 science student building web projects and learning programming one step at a time.",
     bioFull:
-      "My goal is to become a software engineer. I am currently focused on HTML, CSS, JavaScript, Python, and C, and I learn best by building small projects.",
+      "My goal is to become a software engineer. I am currently focused on React, Next.js, Python, and Dart, and I learn best by building small projects.",
     location: "Student developer",
     email: "iamamrit.dev@gmail.com",
     availability: "Learning and building projects"
@@ -42,7 +42,7 @@ const portfolioData = {
     {
       platform: "Facebook",
       icon: "facebook",
-      url: "",
+      url: "https://www.facebook.com/share/1DkDzJZraX/",
       visible: true
     },
     {
