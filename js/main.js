@@ -70,28 +70,11 @@ function renderProjects() {
   const pagination = document.querySelector("#projectPagination");
   const projects = typeof portfolioData !== "undefined" ? portfolioData.projects : null;
   if (!track || !pagination || !Array.isArray(projects) || !projects.length) return;
-
-  track.innerHTML = projects.map((project, index) => `
-    <article class="project-card${index === 0 ? " is-current" : ""}" id="${project.id}" aria-label="${index + 1} of ${projects.length}: ${project.name}">
-      <a class="project-visual" href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" aria-label="${project.liveLabel}: ${project.name}">
-        <img src="${project.image}" alt="${project.imageAlt}" loading="${index === 0 ? "eager" : "lazy"}" ${index === 0 ? 'fetchpriority="high"' : ""} width="1536" height="1024">
-        <span class="project-image-label">${project.type}</span>
-        <span class="project-image-index">${String(index + 1).padStart(2, "0")} / ${String(projects.length).padStart(2, "0")}</span>
-      </a>
-      <div class="project-details">
-        <div>
-          <p class="project-kind">${project.type} <span aria-hidden="true">/</span> ${project.year}</p>
-          <h3>${project.name}</h3>
-          <p class="project-description">${project.description}</p>
-          <ul class="project-tags" aria-label="Technologies used">${project.technologies.map((technology) => `<li>${technology}</li>`).join("")}</ul>
-        </div>
-        <div class="project-actions">
-          <a class="project-action" href="${project.liveUrl}" target="_blank" rel="noopener noreferrer">${project.liveLabel} <span aria-hidden="true">↗</span></a>
-          ${project.sourceUrl ? `<a class="project-action source" href="${project.sourceUrl}" target="_blank" rel="noopener noreferrer">SOURCE CODE <span aria-hidden="true">↗</span></a>` : ""}
-        </div>
-      </div>
-    </article>
-  `).join("");
+  const cards = Array.from(track.querySelectorAll(".project-card"));
+  if (cards.length !== projects.length || cards.some((card, index) => card.id !== projects[index].id)) {
+    console.error("Project markup and portfolioData are out of sync.");
+    return;
+  }
 
   pagination.innerHTML = projects.map((project, index) => `
     <button type="button" data-project-index="${index}" aria-label="Show ${project.name}" aria-pressed="${index === 0}">
@@ -99,7 +82,6 @@ function renderProjects() {
     </button>
   `).join("");
 
-  const cards = Array.from(track.querySelectorAll(".project-card"));
   const buttons = Array.from(pagination.querySelectorAll("button"));
   const counter = document.querySelector("#projectCounter");
   let currentIndex = 0;
