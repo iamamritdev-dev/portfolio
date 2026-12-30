@@ -5,12 +5,12 @@ const portfolioData = {
       name: "NEBmitra",
       type: "EDUCATION PLATFORM",
       year: "ONGOING",
-      image: "assets/project1.webp",
-      imageAlt: "NEBmitra study platform displayed on laptop and phone",
+      image: "assets/NEBmitra.png",
+      imageAlt: "NEBmitra education platform project preview",
       description: "An education platform I founded and develop for Nepal’s NEB Class 11 and 12 students, bringing study resources, notes, guides, model questions, question banks, and useful tools together.",
       technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
       liveUrl: "https://nebmitra.com",
-      liveLabel: "VISIT NEBMITRA"
+      liveLabel: "VISIT NEBMITRA.COM"
     },
     {
       id: "gpa-calculator",

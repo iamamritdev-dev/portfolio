@@ -86,6 +86,16 @@ function renderProjects() {
   const counter = document.querySelector("#projectCounter");
   let currentIndex = 0;
   let scrollFrame = 0;
+  let snapRestoreTimer = 0;
+  let isProgrammaticScroll = false;
+
+  function restoreScrollSnap() {
+    if (snapRestoreTimer) window.clearTimeout(snapRestoreTimer);
+    snapRestoreTimer = 0;
+    isProgrammaticScroll = false;
+    track.style.scrollSnapType = "";
+    track.removeEventListener("scrollend", restoreScrollSnap);
+  }
 
   function setCurrent(index) {
     currentIndex = (index + projects.length) % projects.length;
@@ -108,8 +118,17 @@ function renderProjects() {
     const card = cards[nextIndex];
     const trackBounds = track.getBoundingClientRect();
     const cardBounds = card.getBoundingClientRect();
-    const centeredOffset = cardBounds.left - trackBounds.left - (track.clientWidth - card.clientWidth) / 2;
+    const centeredOffset = cardBounds.left + cardBounds.width / 2 - (trackBounds.left + track.clientWidth / 2);
+    restoreScrollSnap();
+    isProgrammaticScroll = true;
+    track.style.scrollSnapType = "none";
     track.scrollBy({ left: centeredOffset, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    if (reducedMotion.matches) {
+      restoreScrollSnap();
+    } else {
+      track.addEventListener("scrollend", restoreScrollSnap, { once: true });
+      snapRestoreTimer = window.setTimeout(restoreScrollSnap, 2000);
+    }
     setCurrent(nextIndex);
   }
 
@@ -131,6 +150,10 @@ function renderProjects() {
   track.addEventListener("scroll", () => {
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
+      if (isProgrammaticScroll) {
+        scrollFrame = 0;
+        return;
+      }
       const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
       let nearestIndex = 0;
       let nearestDistance = Infinity;
