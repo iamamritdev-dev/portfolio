@@ -50,6 +50,19 @@ const portfolioData = {
       liveUrl: "https://iamamritdev-dev.github.io/Bubble-game-/",
       sourceUrl: "https://github.com/iamamritdev-dev/Bubble-game-",
       liveLabel: "PLAY THE GAME"
+    },
+    {
+      id: "hamro-academy",
+      name: "Hamro Academy",
+      type: "SCHOOL WEBSITE",
+      year: "2026",
+      image: "assets/hamro-academy.png",
+      imageAlt: "Hamro Academy website homepage preview",
+      description: "A responsive school website showcasing Hamro Academy's admissions, academic programs, campus facilities, and school information.",
+      technologies: ["HTML", "CSS", "JavaScript"],
+      liveUrl: "https://iamamritdev-dev.github.io/School-website/",
+      sourceUrl: "https://github.com/iamamritdev-dev/School-website",
+      liveLabel: "VISIT HAMRO ACADEMY"
     }
   ]
 };

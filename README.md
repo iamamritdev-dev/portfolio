@@ -16,7 +16,7 @@ Open `index.html` in a browser or serve the directory with any static web server
 - `assets/` — supplied portrait, original project screenshots, and site icon
 - `robots.txt` and `sitemap.xml` — crawler access policy and the canonical public pages
 
-The project showcase restores the four projects with live links in the previous portfolio: NEBmitra, GPA Calculator, Flappy Game, and Bubble Game. Source links are included when the corresponding public GitHub repository is available. The additional public Sajilo Site repository is linked as source-only; no live URL is claimed. Unlinked concept/template cards and private repositories are not presented as public work.
+The project showcase includes five projects with live links: NEBmitra, GPA Calculator, Flappy Game, Bubble Game, and Hamro Academy. Source links are included when the corresponding public GitHub repository is available. The additional public Sajilo Site repository is linked as source-only; no live URL is claimed. Unlinked concept/template cards and private repositories are not presented as public work.
 
 ## Search indexing
 
