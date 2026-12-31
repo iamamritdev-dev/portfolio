@@ -157,7 +157,7 @@ const pageMarkup = `
           </article>
           <article class="project-card" id="hamro-academy" aria-label="5 of 5: Hamro Academy">
             <a class="project-visual" href="https://iamamritdev-dev.github.io/School-website/" target="_blank" rel="noopener noreferrer" aria-label="Visit Hamro Academy website">
-              <img src="assets/SCHOOL-WEB.PNG" alt="Hamro Academy website homepage preview" loading="lazy" width="1023" height="767">
+              <img src="assets/school.websi.png" alt="Hamro Academy website homepage preview" loading="lazy" width="1023" height="767">
               <span class="project-image-label">SCHOOL WEBSITE</span>
               <span class="project-image-index">05 / 05</span>
             </a>
