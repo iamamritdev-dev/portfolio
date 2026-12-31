@@ -56,7 +56,7 @@ const portfolioData = {
       name: "Hamro Academy",
       type: "SCHOOL WEBSITE",
       year: "2026",
-      image: "assets/hamro-academy.png",
+      image: "assets/SCHOOL-WEB.PNG",
       imageAlt: "Hamro Academy website homepage preview",
       description: "A responsive school website showcasing Hamro Academy's admissions, academic programs, campus facilities, and school information.",
       technologies: ["HTML", "CSS", "JavaScript"],

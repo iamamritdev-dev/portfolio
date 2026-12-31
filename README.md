@@ -8,11 +8,12 @@ Open `index.html` in a browser or serve the directory with any static web server
 
 ## Structure
 
-- `index.html` — full-screen portrait hero, crawlable project content, SEO metadata, and Person/ProfilePage/CreativeWork structured data
+- `index.html` — minimal page shell with SEO metadata and Person/ProfilePage/CreativeWork structured data
 - `about.html` — standalone About page with canonical, social metadata, and AboutPage structured data
 - `css/style.css` — responsive editorial design system, project carousel, and reduced-motion-aware animations
 - `js/data.js` — project names, descriptions, screenshots, and links used by the carousel controls
-- `js/main.js` — mobile navigation, character reveals, project carousel enhancement, scroll motion, and pointer interaction
+- `js/page.js` — portfolio page sections and content rendered into the document with JavaScript
+- `js/main.js` — mobile navigation, character reveals, project carousel, scroll motion, and pointer interaction
 - `assets/` — supplied portrait, original project screenshots, and site icon
 - `robots.txt` and `sitemap.xml` — crawler access policy and the canonical public pages
 
